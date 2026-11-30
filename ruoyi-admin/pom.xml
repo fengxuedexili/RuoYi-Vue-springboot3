@@ -66,6 +66,12 @@
             <artifactId>ruoyi-system</artifactId>
         </dependency>
 
+        <!-- vatti-cms 业务模块-->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>vatti-cms</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
