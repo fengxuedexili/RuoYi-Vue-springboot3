@@ -1,197 +1,230 @@
 <template>
-  <el-header>
-    <el-menu class="el-menu-demo" mode="horizontal" style="justify-content: center;" router>
-      <!-- ==注：<el-menu  router></el-menu> 缺少router会导致路由失效== -->
-      <el-menu-item index="/">
-        <h2>高端智能厨电</h2>
-      </el-menu-item>
-      <el-menu-item index="/">首页</el-menu-item>
+  <el-header class="site-header">
+    <div class="brand" @click="go('/')">
+      <h2>高端智能厨电</h2>
+    </div>
 
-
-      <el-sub-menu index="product-menu" @mouseenter="changaView2" @mouseleave="resetView2">
-        <el-menu-item index="/product" style="margin-right: 20px;margin-left: 20px;">产品中心</el-menu-item>
-        <div :class="[activeClass2]">
+    <el-menu
+      class="site-menu"
+      mode="horizontal"
+      :ellipsis="false"
+      :default-active="activeIndex"
+      @select="handleSelect"
+    >
+      <template v-for="item in navItems" :key="item.key || item.index">
+        <el-sub-menu v-if="item.children" :index="item.key">
+          <template #title>
+            <span class="menu-link" @click.stop="item.path && go(item.path)">
+              {{ item.label }}
+            </span>
+          </template>
           <el-menu-item
-            v-for="item in categories"
-            :key="item.categoryId"
-            :index="'/product?categoryId=' + item.categoryId"
+            v-for="child in item.children"
+            :key="child.index"
+            :index="child.index"
           >
-            {{ item.categoryName }}
+            {{ child.label }}
           </el-menu-item>
-          <!-- system/product/list?pageNum=1&pageSize=10&categoryId=6 -->
-        </div>
-      </el-sub-menu>
-
-      <el-menu-item index="/news" style="margin: 0 20px;">新闻资讯</el-menu-item>
-
-
-      <el-sub-menu index="service-menu" @mouseenter="changaView3" @mouseleave="resetView3">
-        <el-menu-item index="3">服务中心</el-menu-item>
-        <div :class="[activeClass3]">
-          <el-menu-item index="3-1">预约安装</el-menu-item>
-          <el-menu-item index="3-2">预约维修</el-menu-item>
-          <el-menu-item index="3-3">进度查询</el-menu-item>
-          <el-menu-item index="3-4">售后说明</el-menu-item>
-          <el-menu-item index="3-5">联系客服</el-menu-item>
-          <el-menu-item index="3-6">常见问题</el-menu-item>
-        </div>
-      </el-sub-menu>
-
-      <el-sub-menu index="about-menu" @mouseenter="changaView4" @mouseleave="resetView4">
-        <el-menu-item index="/about" >关于我们</el-menu-item>
-        <div :class="[activeClass4]">
-          <el-menu-item index="/about-1">公司简介</el-menu-item>
-          <el-menu-item index="/about-2">发展历程</el-menu-item>
-          <el-menu-item index="/about-3">公司招聘</el-menu-item>
-          <el-menu-item index="/about-4">公司合作</el-menu-item>
-        </div>
-      </el-sub-menu>
-
-      <el-sub-menu index="buy-menu" @mouseenter="changaView5" @mouseleave="resetView5">
-        <el-menu-item index="5" style="margin-right: 20px;margin-left: 20px;">
-          <a href="#">购买渠道</a>
-        </el-menu-item>
-        <div :class="[activeClass5]">
-          <el-menu-item index="3-1">天猫旗舰店</el-menu-item>
-          <el-menu-item index="3-2">京东旗舰店</el-menu-item>
-          <el-menu-item index="3-3">苏宁旗舰店</el-menu-item>
-          <el-menu-item index="3-4">国美旗舰店</el-menu-item>
-        </div>
-      </el-sub-menu>
-
-      <div class="demo-basic--circle" style="position: absolute;right: 30px; width: 100px; text-align: center;">
-        <el-sub-menu v-if="isLoggedIn" index="user-menu" @mouseenter="changaView6" @mouseleave="resetView6" style="width: 100%;">
-          <div style="cursor: pointer; display: inline-block;">
-            <el-avatar>{{ userName }}</el-avatar>
-          </div>
-          <div :class="[activeClass6]" >
-            <el-menu-item index="6-1">用户中心</el-menu-item>
-            <el-menu-item @click="handleLogout">注销</el-menu-item>
-          </div>
         </el-sub-menu>
-        <el-menu-item v-else index="/login" style="width: 100%;">
-          <el-avatar>登录</el-avatar>
+
+        <el-menu-item v-else :index="item.index">{{ item.label }}</el-menu-item>
+      </template>
+
+      <div class="user-area">
+        <el-sub-menu v-if="isLoggedIn" index="user">
+          <template #title>
+            <el-avatar class="user-avatar">{{ userName }}</el-avatar>
+          </template>
+          <el-menu-item index="user-center">用户中心</el-menu-item>
+          <el-menu-item index="logout" @click="handleLogout">注销</el-menu-item>
+        </el-sub-menu>
+        <el-menu-item v-else index="/login">
+          <el-avatar class="user-avatar">登录</el-avatar>
         </el-menu-item>
       </div>
-
     </el-menu>
   </el-header>
 </template>
-  
-  <!-- #####################################################     ################################################################## -->
+
 <script>
 import { listPublicCategories } from '@/api/cms/public';
 
 export default {
-  name: 'index',
+  name: 'SiteHeader',
 
   data() {
     return {
-      activeClass2: 'hidden',
-      activeClass3: 'hidden',
-      activeClass4: 'hidden',
-      activeClass5: 'hidden',
-      activeClass6: 'hidden',
       isLoggedIn: false,
-      userName: '登录',
-      categories: []
+      userName: '',
+      categories: [],
+      staticNav: [
+        { index: '/', label: '首页' },
+        { key: 'product', label: '产品中心', path: '/product' },
+        { index: '/news', label: '新闻资讯' },
+        {
+          key: 'service',
+          label: '服务中心',
+          children: [
+            { index: 'service-install', label: '预约安装' },
+            { index: 'service-repair', label: '预约维修' },
+            { index: 'service-progress', label: '进度查询' },
+            { index: 'service-after-sale', label: '售后说明' },
+            { index: 'service-contact', label: '联系客服' },
+            { index: 'service-faq', label: '常见问题' }
+          ]
+        },
+        {
+          key: 'about',
+          label: '关于我们',
+          path: '/about',
+          children: [
+            { index: '/about-1', label: '公司简介' },
+            { index: '/about-2', label: '发展历程' },
+            { index: '/about-3', label: '公司招聘' },
+            { index: '/about-4', label: '公司合作' }
+          ]
+        },
+        {
+          key: 'buy',
+          label: '购买渠道',
+          children: [
+            { index: 'buy-tmall', label: '天猫旗舰店' },
+            { index: 'buy-jd', label: '京东旗舰店' },
+            { index: 'buy-suning', label: '苏宁旗舰店' },
+            { index: 'buy-gome', label: '国美旗舰店' }
+          ]
+        }
+      ]
     };
   },
 
+  computed: {
+    navItems() {
+      return this.staticNav.map(item => {
+        if (item.key !== 'product') {
+          return item;
+        }
+        return {
+          ...item,
+          children: [
+            { index: '/product', label: '全部产品' },
+            ...this.categories.map(category => ({
+              index: `/product?categoryId=${category.categoryId}`,
+              label: category.categoryName
+            }))
+          ]
+        };
+      });
+    },
+
+    activeIndex() {
+      const path = this.$route.path;
+      if (path.startsWith('/product')) return '/product';
+      if (path.startsWith('/news')) return '/news';
+      if (path.startsWith('/about')) return '/about';
+      return path;
+    }
+  },
+
+  watch: {
+    $route() {
+      this.checkLoginStatus();
+    }
+  },
+
   mounted() {
-    // 检查登录状态
     this.checkLoginStatus();
-    // 加载产品分类（后台可维护）
     this.fetchCategories();
   },
 
   methods: {
     fetchCategories() {
-      listPublicCategories().then(response => {
-        this.categories = response.data || [];
-      }).catch(error => {
-        console.error('获取产品分类失败:', error);
-        this.categories = [];
-      });
+      listPublicCategories()
+        .then(response => {
+          this.categories = response.data || [];
+        })
+        .catch(() => {
+          this.categories = [];
+        });
     },
 
     checkLoginStatus() {
       const token = localStorage.getItem('token');
-      const username = localStorage.getItem('username');
-      if (token) {
-        this.isLoggedIn = true;
-        this.userName = username || '用户';
-      } else {
-        this.isLoggedIn = false;
-        this.userName = '登录';
+      this.isLoggedIn = Boolean(token);
+      this.userName = token ? (localStorage.getItem('username') || '用户') : '';
+    },
+
+    handleSelect(index) {
+      // 仅真实路径跳转，占位菜单不触发路由
+      if (index && index.startsWith('/')) {
+        this.go(index);
+      }
+    },
+
+    go(path) {
+      if (path !== this.$route.fullPath) {
+        this.$router.push(path);
       }
     },
 
     handleLogout() {
-      // 清除本地存储的token和用户名
       localStorage.removeItem('token');
       localStorage.removeItem('username');
-      // 更新登录状态
-      this.isLoggedIn = false;
-      this.userName = '登录';
-      // 跳转到登录页面
+      this.checkLoginStatus();
       this.$router.push('/login');
-    },
-
-    changaView2() {
-      this.activeClass2 = 'show'
-    },
-    resetView2() {
-      this.activeClass2 = 'hidden'
-    },
-    changaView3() {
-      this.activeClass3 = 'show'
-    },
-    resetView3() {
-      this.activeClass3 = 'hidden'
-    },
-    changaView4() {
-      this.activeClass4 = 'show'
-    },
-    resetView4() {
-      this.activeClass4 = 'hidden'
-    },
-    changaView5() {
-      this.activeClass5 = 'show'
-    },
-    resetView5() {
-      this.activeClass5 = 'hidden'
-    },
-    changaView6() {
-      this.activeClass6 = 'show'
-    },
-    resetView6() {
-      this.activeClass6 = 'hidden'
-    },
+    }
   }
-}
-
-
+};
 </script>
-  
-<style>
-a {
-  text-decoration: none;
-  color: black;
-}
-.el-menu-item {
-    font-size: large;
-    z-index: 9999999999999;
-    background-color: rgb(255, 255, 255);
-  }
-  
-.show {
-  display: block;
 
+<style scoped>
+.site-header {
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  background-color: #fff;
+  border-bottom: 1px solid #ebeef5;
 }
 
-.hidden {
-  display: none;
+.brand {
+  margin-right: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.brand h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #303133;
+}
+
+.site-menu {
+  position: relative;
+  flex: 1;
+  justify-content: center;
+  padding-right: 110px;
+  border-bottom: none;
+}
+
+.site-menu :deep(.el-menu-item),
+.site-menu :deep(.el-sub-menu__title) {
+  font-size: 17px;
+}
+
+.menu-link {
+  cursor: pointer;
+}
+
+.user-area {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.user-avatar {
+  cursor: pointer;
 }
 </style>
-  
