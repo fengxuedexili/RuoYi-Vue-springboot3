@@ -7,11 +7,13 @@
 
 | 端 | 目录 | 启动方式 | 地址 |
 |---|---|---|---|
-| 后端 | `ruoyi-admin` | `java -jar ruoyi-admin/target/ruoyi-admin.jar` | http://localhost:8080 |
+| 后端 | `ruoyi-admin`（启动模块，业务在 `vatti-cms`） | `java -jar ruoyi-admin/target/ruoyi-admin.jar` | http://localhost:8080 |
 | 管理后台 | `ruoyi-ui` | `npm run dev` | http://localhost:5174 |
 | 官网前台 | `vatti` | `npm run dev` | http://localhost:80 |
 
-数据库：`ry-vue`；Redis：`localhost:6379`。启动顺序建议：MySQL/Redis → 后端 → 管理后台 → 官网。
+数据库：`ry-vue`（本地账号 `test / test123456`，见 `ruoyi-admin/src/main/resources/application-druid.yml`）；Redis：`localhost:6379`。启动顺序建议：MySQL/Redis → 后端 → 管理后台 → 官网。
+
+> 业务代码（产品、分类、规格、客户、轮播、资讯、审核日志）位于 `vatti-cms` 模块，框架与系统管理代码仍位于 `ruoyi-admin` / `ruoyi-system`。
 
 ## 二、演示账号
 

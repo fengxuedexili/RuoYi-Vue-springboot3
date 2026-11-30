@@ -17,7 +17,9 @@ npm install --registry=https://registry.npmmirror.com
 npm run dev
 ```
 
-浏览器访问 http://localhost:80
+浏览器访问 http://localhost:5174（端口见 `vue.config.js`，默认 `5174`；官网前台 `vatti` 才使用 80 端口）。
+
+> 启动前需先运行后端（http://localhost:8080）及 MySQL/Redis。
 
 ## 发布
 

@@ -8,11 +8,11 @@
 
 ### 2.1 Swagger UI
 
-- 访问地址：<http://localhost:8080/swagger-ui.html>
+- 访问地址：<http://localhost:8080/swagger-ui.html>（对应 `springdoc.swagger-ui.path` 配置）
 - 简介：Swagger官方提供的API文档界面，功能基础但简洁明了
 - 简单来说可以用来查看给API接口的请求（request）和响应（response）的参数。
 
-### 22 Knife4j
+### 2.2 Knife4j
 
 - 访问地址：<http://localhost:8080/doc.html>
 - 简介：基于Swagger的增强版API文档界面，提供了更多实用功能
@@ -23,6 +23,8 @@
 <br />
 
 <br />
+
+> 文档扫描包为 `com.ruoyi.web.controller`，因此 `ruoyi-admin`（框架/系统管理）与 `vatti-cms`（产品、分类、客户、轮播、资讯、公共接口）两个模块的控制器都会出现在同一分组中；`/cms/public/**` 匿名接口也可直接调试。
 
 查看并测试 /system/product/list 的API接口
 
@@ -115,8 +117,8 @@
 
 ### 7.1 依赖配置
 
-- 在`pom.xml`中添加了以下依赖：
-  - springdoc-openapi-starter-webmvc-ui：Swagger核心依赖
+- 在根 `pom.xml` 中统一管理以下依赖版本（`ruoyi-admin` 引入）：
+  - springdoc-openapi-starter-webmvc-ui：Swagger核心依赖（当前 2.8.16）
   - knife4j-openapi3-jakarta-spring-boot-starter：Knife4j增强依赖
 
 ### 7.2 资源配置
