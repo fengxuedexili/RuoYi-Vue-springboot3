@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysProductCategoryMapper">
+    <resultMap type="SysProductCategory" id="SysProductCategoryResult">
+        <id property="categoryId" column="category_id" />
+        <result property="categoryName" column="category_name" />
+        <result property="parentId" column="parent_id" />
+        <result property="orderNum" column="order_num" />
+        <result property="status" column="status" />
+        <result property="icon" column="icon" />
+        <result property="imageUrl" column="image_url" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectCategoryVo">
+        select category_id, category_name, parent_id, order_num, status, icon, image_url, create_by, create_time, update_by, update_time, remark from sys_product_category
+    </sql>
+
+    <select id="selectCategoryList" parameterType="SysProductCategory" resultMap="SysProductCategoryResult">
+        <include refid="selectCategoryVo" />
+        <where>
+            <if test="categoryName != null and categoryName != ''">
+                AND category_name like concat('%', #{categoryName}, '%')
+            </if>
+            <if test="parentId != null">
+                AND parent_id = #{parentId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        order by order_num asc
+    </select>
+
+    <select id="selectCategoryById" parameterType="Long" resultMap="SysProductCategoryResult">
+        <include refid="selectCategoryVo" />
+        where category_id = #{categoryId}
+    </select>
+
+    <insert id="insertCategory" parameterType="SysProductCategory" useGeneratedKeys="true" keyProperty="categoryId">
+        insert into sys_product_category
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="categoryName != null">category_name,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="icon != null">icon,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="categoryName != null">#{categoryName},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCategory" parameterType="SysProductCategory">
+        update sys_product_category
+        <set>
+            <if test="categoryName != null">category_name = #{categoryName},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where category_id = #{categoryId}
+    </update>
+
+    <delete id="deleteCategoryById" parameterType="Long">
+        delete from sys_product_category where category_id = #{categoryId}
+    </delete>
+
+    <delete id="deleteCategoryByIds" parameterType="Long[]">
+        delete from sys_product_category where category_id in
+        <foreach item="categoryId" collection="array" open="(" separator="," close=")">
+            #{categoryId}
+        </foreach>
+    </delete>
+
+    <select id="selectCategoryTree" resultMap="SysProductCategoryResult">
+        <include refid="selectCategoryVo" />
+        order by parent_id asc, order_num asc
+    </select>
+
+    <select id="selectEnabledCategoryTree" resultMap="SysProductCategoryResult">
+        <include refid="selectCategoryVo" />
+        where status = '0'
+        order by parent_id asc, order_num asc
+    </select>
+
+    <select id="countChildByParentId" parameterType="Long" resultType="int">
+        select count(1) from sys_product_category where parent_id = #{categoryId}
+    </select>
+
+    <select id="countProductByCategoryId" parameterType="Long" resultType="int">
+        select count(1) from sys_product where category_id = #{categoryId}
+    </select>
+</mapper>

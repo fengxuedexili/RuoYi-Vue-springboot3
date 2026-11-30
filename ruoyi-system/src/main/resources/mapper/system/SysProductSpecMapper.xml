@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysProductSpecMapper">
+    <resultMap type="com.ruoyi.system.domain.SysProductSpec" id="SysProductSpecResult">
+        <id     property="specId"      column="spec_id"      />
+        <result property="productId"   column="product_id"   />
+        <result property="specName"    column="spec_name"    />
+        <result property="specValue"   column="spec_value"   />
+        <result property="type"        column="type"         />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"  column="create_time"  />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"  column="update_time"  />
+    </resultMap>
+
+    <sql id="selectSysProductSpecVo">
+        select spec_id, product_id, spec_name, spec_value, type, create_by, create_time, update_by, update_time
+        from sys_product_spec
+    </sql>
+
+    <select id="selectSpecList" parameterType="com.ruoyi.system.domain.SysProductSpec" resultMap="SysProductSpecResult">
+        <include refid="selectSysProductSpecVo" />
+        <where>
+            <if test="productId != null">
+                and product_id = #{productId}
+            </if>
+            <if test="specName != null and specName != ''">
+                and spec_name like concat('%', #{specName}, '%')
+            </if>
+            <if test="specValue != null and specValue != ''">
+                and spec_value like concat('%', #{specValue}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectSpecByProductId" parameterType="Long" resultMap="SysProductSpecResult">
+        <include refid="selectSysProductSpecVo" />
+        where product_id = #{productId}
+    </select>
+
+    <select id="selectSpecById" parameterType="Long" resultMap="SysProductSpecResult">
+        <include refid="selectSysProductSpecVo" />
+        where spec_id = #{specId}
+    </select>
+
+    <insert id="insertSpec" parameterType="com.ruoyi.system.domain.SysProductSpec">
+        insert into sys_product_spec
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="specId != null">spec_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="specName != null">spec_name,</if>
+            <if test="specValue != null">spec_value,</if>
+            <if test="type != null">type,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="specId != null">#{specId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="specName != null">#{specName},</if>
+            <if test="specValue != null">#{specValue},</if>
+            <if test="type != null">#{type},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSpec" parameterType="com.ruoyi.system.domain.SysProductSpec">
+        update sys_product_spec
+        <set>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="specName != null">spec_name = #{specName},</if>
+            <if test="specValue != null">spec_value = #{specValue},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where spec_id = #{specId}
+    </update>
+
+    <delete id="deleteSpecById" parameterType="Long">
+        delete from sys_product_spec where spec_id = #{specId}
+    </delete>
+
+    <delete id="deleteSpecByProductId" parameterType="Long">
+        delete from sys_product_spec where product_id = #{productId}
+    </delete>
+</mapper>

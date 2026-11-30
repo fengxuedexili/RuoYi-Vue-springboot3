@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.VattiCustomerMapper">
+
+    <resultMap type="VattiCustomer" id="VattiCustomerResult">
+        <id     property="customerId"    column="customer_id"     />
+        <result property="userName"      column="user_name"       />
+        <result property="password"      column="password"        />
+        <result property="realName"      column="real_name"       />
+        <result property="phoneNumber"   column="phone_number"    />
+        <result property="email"         column="email"           />
+        <result property="status"        column="status"          />
+        <result property="delFlag"       column="del_flag"        />
+        <result property="loginIp"       column="login_ip"        />
+        <result property="loginDate"     column="login_date"      />
+        <result property="pwdUpdateDate" column="pwd_update_date" />
+        <result property="createBy"      column="create_by"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateBy"      column="update_by"       />
+        <result property="updateTime"    column="update_time"     />
+        <result property="remark"        column="remark"          />
+    </resultMap>
+
+    <sql id="selectCustomerVo">
+        select customer_id, user_name, password, real_name, phone_number, email, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, update_by, update_time, remark
+        from vatti_customer
+    </sql>
+
+    <select id="selectCustomerList" parameterType="VattiCustomer" resultMap="VattiCustomerResult">
+        <include refid="selectCustomerVo"/>
+        where del_flag = '0'
+        <if test="customerId != null and customerId != 0">
+            AND customer_id = #{customerId}
+        </if>
+        <if test="userName != null and userName != ''">
+            AND user_name like concat('%', #{userName}, '%')
+        </if>
+        <if test="realName != null and realName != ''">
+            AND real_name like concat('%', #{realName}, '%')
+        </if>
+        <if test="phoneNumber != null and phoneNumber != ''">
+            AND phone_number like concat('%', #{phoneNumber}, '%')
+        </if>
+        <if test="email != null and email != ''">
+            AND email like concat('%', #{email}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''">
+            AND date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            AND date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+    </select>
+
+    <select id="selectCustomerById" parameterType="Long" resultMap="VattiCustomerResult">
+        <include refid="selectCustomerVo"/>
+        where customer_id = #{customerId}
+    </select>
+
+    <select id="selectCustomerByUserName" parameterType="String" resultMap="VattiCustomerResult">
+        <include refid="selectCustomerVo"/>
+        where user_name = #{userName} and del_flag = '0'
+    </select>
+
+    <select id="checkUserNameUnique" parameterType="String" resultMap="VattiCustomerResult">
+        select customer_id, user_name from vatti_customer where user_name = #{userName} and del_flag = '0' limit 1
+    </select>
+
+    <select id="checkPhoneUnique" parameterType="String" resultMap="VattiCustomerResult">
+        select customer_id, phone_number from vatti_customer where phone_number = #{phoneNumber} and del_flag = '0' limit 1
+    </select>
+
+    <select id="checkEmailUnique" parameterType="String" resultMap="VattiCustomerResult">
+        select customer_id, email from vatti_customer where email = #{email} and del_flag = '0' limit 1
+    </select>
+
+    <insert id="insertCustomer" parameterType="VattiCustomer" useGeneratedKeys="true" keyProperty="customerId">
+        insert into vatti_customer(
+            <if test="customerId != null and customerId != 0">customer_id,</if>
+            <if test="userName != null and userName != ''">user_name,</if>
+            password,
+            <if test="realName != null and realName != ''">real_name,</if>
+            <if test="phoneNumber != null and phoneNumber != ''">phone_number,</if>
+            <if test="email != null and email != ''">email,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="pwdUpdateDate != null">pwd_update_date,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            create_time
+        )values(
+            <if test="customerId != null and customerId != ''">#{customerId},</if>
+            <if test="userName != null and userName != ''">#{userName},</if>
+            <if test="password != null and password != ''">#{password}</if>
+            <if test="password == null or password == ''">'$2a$10$6V9qQ4Lt.1m73T4O9z5f7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7'</if>
+            <if test="realName != null and realName != ''">,#{realName}</if>
+            <if test="phoneNumber != null and phoneNumber != ''">,#{phoneNumber}</if>
+            <if test="email != null and email != ''">,#{email}</if>
+            <if test="status != null and status != ''">,#{status}</if>
+            <if test="pwdUpdateDate != null">,#{pwdUpdateDate}</if>
+            <if test="createBy != null and createBy != ''">,#{createBy}</if>
+            <if test="remark != null and remark != ''">,#{remark}</if>
+            ,sysdate()
+        )
+    </insert>
+
+    <update id="updateCustomer" parameterType="VattiCustomer">
+        update vatti_customer
+        <set>
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="realName != null and realName != ''">real_name = #{realName},</if>
+            <if test="phoneNumber != null and phoneNumber != ''">phone_number = #{phoneNumber},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="loginIp != null and loginIp != ''">login_ip = #{loginIp},</if>
+            <if test="loginDate != null">login_date = #{loginDate},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where customer_id = #{customerId}
+    </update>
+
+    <update id="updateCustomerStatus" parameterType="VattiCustomer">
+        update vatti_customer set status = #{status}, update_time = sysdate() where customer_id = #{customerId}
+    </update>
+
+    <update id="updateLoginInfo" parameterType="VattiCustomer">
+        update vatti_customer set login_ip = #{loginIp}, login_date = #{loginDate} where customer_id = #{customerId}
+    </update>
+
+    <update id="resetCustomerPwd" parameterType="VattiCustomer">
+        update vatti_customer set pwd_update_date = sysdate(), password = #{password}, update_time = sysdate() where customer_id = #{customerId}
+    </update>
+
+    <delete id="deleteCustomerById" parameterType="Long">
+        update vatti_customer set del_flag = '2' where customer_id = #{customerId}
+    </delete>
+
+    <delete id="deleteCustomerByIds" parameterType="Long">
+        update vatti_customer set del_flag = '2' where customer_id in
+        <foreach collection="array" item="customerId" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+    </delete>
+
+</mapper>
